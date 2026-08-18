@@ -1,15 +1,21 @@
+voting.admin:
+  title: 'Voting'
+  description: 'Manage voting questions and options.'
+  route_name: voting.admin
+  parent: system.admin_content
+  weight: 20
 voting.questions:
   title: 'Voting questions'
   description: 'Manage voting questions and options.'
   route_name: voting.questions_collection
-  parent: system.admin_content
-  weight: 20
+  parent: voting.admin
+  weight: 0
 voting.options:
   title: 'Voting options'
   description: 'Manage voting options.'
   route_name: voting.options_collection
-  parent: system.admin_content
-  weight: 21
+  parent: voting.admin
+  weight: 1
 voting.settings:
   title: 'Voting'
   description: 'Configure voting availability.'

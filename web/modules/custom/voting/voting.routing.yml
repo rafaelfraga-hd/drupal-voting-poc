@@ -1,3 +1,10 @@
+voting.admin:
+  path: '/admin/content/voting'
+  defaults:
+    _controller: '\Drupal\voting\Controller\VotingAdminController::overview'
+    _title: 'Voting administration'
+  requirements:
+    _permission: 'administer voting'
 voting.questions_collection:
   path: '/admin/content/voting/questions'
   defaults:
