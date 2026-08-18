@@ -1,0 +1,104 @@
+voting.questions_collection:
+  path: '/admin/content/voting/questions'
+  defaults:
+    _entity_list: 'voting_question'
+    _title: 'Voting questions'
+  requirements:
+    _permission: 'administer voting'
+voting.questions_add:
+  path: '/admin/content/voting/questions/add'
+  defaults:
+    _entity_form: 'voting_question.add'
+    _title: 'Add voting question'
+  requirements:
+    _permission: 'administer voting'
+voting.options_collection:
+  path: '/admin/content/voting/options'
+  defaults:
+    _entity_list: 'voting_option'
+    _title: 'Voting options'
+  requirements:
+    _permission: 'administer voting'
+voting.options_add:
+  path: '/admin/content/voting/options/add'
+  defaults:
+    _entity_form: 'voting_option.add'
+    _title: 'Add voting option'
+  requirements:
+    _permission: 'administer voting'
+voting.settings:
+  path: '/admin/config/voting/settings'
+  defaults:
+    _form: '\Drupal\voting\Form\VotingSettingsForm'
+    _title: 'Voting settings'
+  requirements:
+    _permission: 'administer voting'
+voting.front.questions:
+  path: '/voting'
+  defaults:
+    _controller: '\Drupal\voting\Controller\VotingController::listing'
+    _title: 'Available votes'
+  requirements:
+    _permission: 'access voting'
+voting.front.question:
+  path: '/voting/{voting_question}'
+  defaults:
+    _form: '\Drupal\voting\Form\VotingBallotForm'
+    _title_callback: '\Drupal\voting\Controller\VotingController::questionTitle'
+  requirements:
+    _permission: 'access voting'
+  options:
+    parameters:
+      voting_question:
+        type: entity:voting_question
+voting.front.results:
+  path: '/voting/{voting_question}/results'
+  defaults:
+    _controller: '\Drupal\voting\Controller\VotingController::results'
+    _title: 'Voting results'
+  requirements:
+    _permission: 'access voting+view voting results'
+  options:
+    parameters:
+      voting_question:
+        type: entity:voting_question
+voting.api.questions:
+  path: '/api/v1/voting/questions'
+  defaults:
+    _controller: '\Drupal\voting\Controller\VotingApiController::questions'
+  methods: [GET]
+  requirements:
+    _permission: 'access voting'
+voting.api.question:
+  path: '/api/v1/voting/questions/{voting_question}'
+  defaults:
+    _controller: '\Drupal\voting\Controller\VotingApiController::question'
+  methods: [GET]
+  requirements:
+    _permission: 'access voting'
+  options:
+    parameters:
+      voting_question:
+        type: entity:voting_question
+voting.api.vote:
+  path: '/api/v1/voting/questions/{voting_question}/votes'
+  defaults:
+    _controller: '\Drupal\voting\Controller\VotingApiController::castVote'
+  methods: [POST]
+  requirements:
+    _permission: 'cast vote'
+  options:
+    parameters:
+      voting_question:
+        type: entity:voting_question
+voting.api.results:
+  path: '/api/v1/voting/questions/{voting_question}/results'
+  defaults:
+    _controller: '\Drupal\voting\Controller\VotingApiController::results'
+  methods: [GET]
+  requirements:
+    _permission: 'view voting results'
+  options:
+    parameters:
+      voting_question:
+        type: entity:voting_question

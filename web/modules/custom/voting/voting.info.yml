@@ -1,0 +1,7 @@
+name: Voting
+type: module
+description: 'Sistema de votação com entidades próprias, API REST, auditoria e Outbox.'
+package: Custom
+core_version_requirement: ^11
+dependencies:
+  - drupal:file

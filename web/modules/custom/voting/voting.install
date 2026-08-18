@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * @file
+ * Installation hooks for Voting.
+ */
+
+/**
+ * Ensures the database-level duplicate-vote invariant on fresh installs.
+ */
+function voting_install(): void {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->indexExists('voting_vote', 'voting_vote_question_voter')) {
+    $schema->addUniqueKey('voting_vote', 'voting_vote_question_voter', ['question_id', 'voter_key']);
+  }
+  if (!$schema->indexExists('voting_audit_ledger', 'voting_audit_event_id')) {
+    $schema->addUniqueKey('voting_audit_ledger', 'voting_audit_event_id', ['event_id']);
+  }
+}
+
+/**
+ * Adds the duplicate-vote constraint for installations made before it existed.
+ */
+function voting_update_10001(): void {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->indexExists('voting_vote', 'voting_vote_question_voter')) {
+    $schema->addUniqueKey('voting_vote', 'voting_vote_question_voter', ['question_id', 'voter_key']);
+  }
+}
+
+/**
+ * Installs descriptive and image fields added to voting options.
+ */
+function voting_update_10002(): void {
+  $entity_type = \Drupal::entityTypeManager()->getDefinition('voting_option');
+  $fields = \Drupal\voting\Entity\VotingOption::baseFieldDefinitions($entity_type);
+  $updates = \Drupal::entityDefinitionUpdateManager();
+  foreach (['description', 'image'] as $field_name) {
+    if (!$updates->getFieldStorageDefinition($field_name, 'voting_option')) {
+      $updates->installFieldStorageDefinition($field_name, 'voting_option', 'voting', $fields[$field_name]);
+    }
+  }
+}
+
+/**
+ * Adds asynchronous-ledger and atomic-claim fields to the V1 schema.
+ */
+function voting_update_10003(): void {
+  $updates = \Drupal::entityDefinitionUpdateManager();
+  foreach ([
+    'voting_audit_ledger' => ['event_id'],
+    'voting_outbox_event' => ['lock_id', 'locked_at'],
+  ] as $entity_type_id => $field_names) {
+    $entity_type = \Drupal::entityTypeManager()->getDefinition($entity_type_id);
+    $class = $entity_type_id === 'voting_audit_ledger' ? \Drupal\voting\Entity\AuditLedger::class : \Drupal\voting\Entity\OutboxEvent::class;
+    $definitions = $class::baseFieldDefinitions($entity_type);
+    foreach ($field_names as $field_name) {
+      if (!$updates->getFieldStorageDefinition($field_name, $entity_type_id)) {
+        $updates->installFieldStorageDefinition($field_name, $entity_type_id, 'voting', $definitions[$field_name]);
+      }
+    }
+  }
+  $schema = \Drupal::database()->schema();
+  if (!$schema->indexExists('voting_audit_ledger', 'voting_audit_event_id')) {
+    $schema->addUniqueKey('voting_audit_ledger', 'voting_audit_event_id', ['event_id']);
+  }
+}

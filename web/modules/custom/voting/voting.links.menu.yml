@@ -1,0 +1,16 @@
+voting.questions:
+  title: 'Voting questions'
+  description: 'Manage voting questions and options.'
+  route_name: voting.questions_collection
+  parent: system.admin_content
+  weight: 20
+voting.settings:
+  title: 'Voting'
+  description: 'Configure voting availability.'
+  route_name: voting.settings
+  parent: system.admin_config_system
+voting.front.questions:
+  title: 'Voting'
+  description: 'View available voting questions.'
+  route_name: voting.front.questions
+  menu_name: main

@@ -1,0 +1,27 @@
+services:
+  logger.channel.voting:
+    parent: logger.channel_base
+    arguments: ['voting']
+  voting.audit_ledger:
+    class: Drupal\voting\Service\AuditLedgerService
+    arguments: ['@entity_type.manager', '@current_user', '@datetime.time']
+  voting.idempotency_store:
+    class: Drupal\voting\Service\DrupalCacheIdempotencyStore
+    arguments: ['@cache.default']
+  voting.outbox:
+    class: Drupal\voting\Service\OutboxService
+    arguments: ['@entity_type.manager', '@datetime.time', '@uuid']
+  Drupal\voting\Service\OutboxWriterInterface:
+    alias: voting.outbox
+  voting.vote:
+    class: Drupal\voting\Service\VoteService
+    arguments: ['@config.factory', '@entity_type.manager', '@database', '@current_user', '@uuid', '@datetime.time', '@voting.outbox', '@voting.idempotency_store']
+  voting.audit_consumer:
+    class: Drupal\voting\Service\AuditEventConsumer
+    arguments: ['@voting.audit_ledger']
+  voting.event_publisher:
+    class: Drupal\voting\Service\LocalEventPublisher
+    arguments: ['@voting.audit_consumer', '@logger.channel.voting']
+  voting.outbox_processor:
+    class: Drupal\voting\Service\OutboxProcessor
+    arguments: ['@entity_type.manager', '@database', '@datetime.time', '@voting.event_publisher', '@logger.channel.voting']

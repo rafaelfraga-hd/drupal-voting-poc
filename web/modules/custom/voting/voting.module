@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * @file
+ * Hooks for the Voting module.
+ */
+
+/**
+ * Implements hook_cron().
+ */
+function voting_cron(): void {
+  \Drupal::service('voting.outbox_processor')->processBatch();
+}

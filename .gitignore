@@ -1,0 +1,14 @@
+/vendor/
+/web/core/
+/web/modules/contrib/
+/web/profiles/contrib/
+/web/themes/contrib/
+/web/sites/*/files/
+/web/sites/*/settings.php
+/web/sites/*/settings.local.php
+/.codex/
+
+# Arquivos temporários gerados durante recuperação e instalação local.
+/*.log
+/web/core-v3-correct/
+/web/core-modules-v3-partial/

@@ -1,0 +1,11 @@
+administer voting:
+  title: 'Administer voting'
+  description: 'Manage voting questions, options and settings.'
+access voting:
+  title: 'Access voting'
+cast vote:
+  title: 'Cast votes'
+view voting results:
+  title: 'View voting results'
+process voting outbox:
+  title: 'Process voting outbox'
