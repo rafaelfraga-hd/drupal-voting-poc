@@ -10,7 +10,7 @@ use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Field\BaseFieldDefinition;
 
 /**
- * Append-only business and security audit record.
+ * Registro append-only de auditoria de negócio e segurança.
  *
  * @ContentEntityType(
  *   id = "voting_audit_ledger", label = @Translation("Voting audit record"),
@@ -30,6 +30,7 @@ final class AuditLedger extends ContentEntityBase {
     $fields['actor_uid'] = BaseFieldDefinition::create('entity_reference')->setLabel(t('Actor'))->setSetting('target_type', 'user')->setRequired(FALSE);
     $fields['request_id'] = BaseFieldDefinition::create('string')->setLabel(t('Request ID'))->setRequired(TRUE)->setSetting('max_length', 128);
     $fields['payload'] = BaseFieldDefinition::create('string_long')->setLabel(t('Payload'))->setRequired(TRUE);
+    $fields['signature'] = BaseFieldDefinition::create('string')->setLabel(t('HMAC signature'))->setRequired(FALSE)->setSetting('max_length', 64);
     $fields['created'] = BaseFieldDefinition::create('created')->setLabel(t('Created'));
     return $fields;
   }

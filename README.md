@@ -77,7 +77,10 @@ VoteService::castVote()
                    AuditEventConsumer
                                      |
                                      v
-                 voting_audit_ledger
+     AuditLedgerService + AuditIntegrityService
+                                      |
+                                      v
+                 voting_audit_ledger (payload + assinatura HMAC)
 ```
 
 ### Entidades e persistência
@@ -88,7 +91,7 @@ VoteService::castVote()
 | `VotingOption` | `voting_option` | Opção vinculada à pergunta. |
 | `Vote` | `voting_vote` | Registro do voto aceito. |
 | `OutboxEvent` | `voting_outbox_event` | Evento pendente de processamento assíncrono. |
-| `AuditLedger` | `voting_audit_ledger` | Histórico append-only dos eventos consumidos. |
+| `AuditLedger` | `voting_audit_ledger` | Histórico append-only dos eventos consumidos e assinatura HMAC. |
 
 Ao votar, `VoteService::castVote()` valida a configuração global, usuário,
 pergunta e opção. Em uma única transação, grava o voto e um evento
@@ -99,6 +102,20 @@ O cron do Drupal chama `OutboxProcessor::processBatch()`. O processador faz o
 claim atômico do evento, publica o payload localmente e o consumer grava o
 Ledger. Falhas são reagendadas com backoff de 30 segundos, 2 minutos, 10
 minutos e 10 minutos. Depois da quinta falha, o evento é marcado como `failed`.
+
+### Fluxo de auditoria assinada
+
+1. `VoteService::castVote()` confirma o voto e o evento `vote.cast` na mesma
+   transação; nenhuma assinatura é calculada nessa etapa.
+2. No cron, `OutboxProcessor::processBatch()` faz o claim do evento e chama
+   `LocalEventPublisher::publish()`.
+3. `AuditEventConsumer::consume()` encaminha o evento para
+   `AuditLedgerService::appendFromEvent()`.
+4. Antes de salvar, `AuditLedgerService` acrescenta `occurred_at`, monta o
+   envelope de auditoria e delega a assinatura a `AuditIntegrityService`.
+5. O Ledger persiste payload, metadados e `signature`. Reentregas com o mesmo
+   `event_id` são ignoradas pela chave única; uma falha de assinatura mantém o
+   evento na Outbox para retry, sem desfazer o voto já confirmado.
 
 Execute o cron manualmente quando precisar processar eventos pendentes:
 
@@ -118,6 +135,47 @@ lando drush cron
   diferente, retorna conflito.
 - O Ledger usa `event_id` único. O mesmo evento pode ser entregue mais de uma
   vez sem criar registros duplicados.
+- Cada registro novo do Ledger recebe uma assinatura HMAC-SHA256. Ela cobre o
+  `event_id`, tipo e agregado do evento, usuário, `request_id`,
+  `occurred_at`, instante de criação e o payload completo. O envelope é
+  serializado em JSON canônico: chaves associativas são ordenadas
+  recursivamente e a ordem de listas é preservada.
+
+### Chave de integridade do Ledger
+
+Defina `VOTING_AUDIT_HMAC_KEY` no ambiente do processo PHP/Drupal antes de
+processar a Outbox. A chave não é uma configuração do Drupal e não deve ser
+incluída em `settings.php`, banco de dados, repositório ou Collection do
+Postman.
+
+Exemplo para gerar uma chave nova, fora do repositório:
+
+```bash
+openssl rand -hex 32
+```
+
+No ambiente local, disponibilize o valor gerado somente na configuração local
+do contêiner ou no terminal que executa o Drush. Em produção, use o gerenciador
+de segredos da plataforma. Sem a variável, o consumidor lança erro; o voto já
+confirmado permanece preservado e a Outbox faz o retry normal.
+
+Para conferir os registros assinados:
+
+```bash
+lando drush voting:audit:verify
+lando drush voting:audit:verify --event-id=ID_DO_EVENTO
+```
+
+O comando mostra quantos registros são válidos e inválidos, lista os
+`event_id` inválidos e termina com código diferente de zero se encontrar
+alguma inconsistência. Registros antigos criados antes desta melhoria não têm
+assinatura e, até serem tratados por uma migração operacional específica, são
+reportados como inválidos.
+
+HMAC protege contra alteração não autorizada dos dados persistidos; não cifra
+o payload e não protege contra um agente que controle simultaneamente o banco
+e a chave. Rotação de chaves e encadeamento de hashes são evoluções futuras e
+não fazem parte deste escopo.
 
 ## API REST
 
@@ -279,6 +337,9 @@ lando drush cr
 
 # Processa eventos pendentes da Outbox.
 lando drush cron
+
+# Verifica a integridade HMAC dos eventos de auditoria.
+lando drush voting:audit:verify
 
 # Confere a configuração do Composer.
 lando composer validate

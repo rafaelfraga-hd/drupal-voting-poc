@@ -2,9 +2,11 @@ services:
   logger.channel.voting:
     parent: logger.channel_base
     arguments: ['voting']
+  voting.audit_integrity:
+    class: Drupal\voting\Service\AuditIntegrityService
   voting.audit_ledger:
     class: Drupal\voting\Service\AuditLedgerService
-    arguments: ['@entity_type.manager', '@current_user', '@datetime.time']
+    arguments: ['@entity_type.manager', '@current_user', '@datetime.time', '@voting.audit_integrity']
   voting.idempotency_store:
     class: Drupal\voting\Service\DrupalCacheIdempotencyStore
     arguments: ['@cache.default']

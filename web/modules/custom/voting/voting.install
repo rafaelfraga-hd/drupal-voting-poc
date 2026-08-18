@@ -67,3 +67,15 @@ function voting_update_10003(): void {
     $schema->addUniqueKey('voting_audit_ledger', 'voting_audit_event_id', ['event_id']);
   }
 }
+
+/**
+ * Adds the HMAC signature column to existing audit ledger records.
+ */
+function voting_update_10004(): void {
+  $updates = \Drupal::entityDefinitionUpdateManager();
+  if (!$updates->getFieldStorageDefinition('signature', 'voting_audit_ledger')) {
+    $entity_type = \Drupal::entityTypeManager()->getDefinition('voting_audit_ledger');
+    $fields = \Drupal\voting\Entity\AuditLedger::baseFieldDefinitions($entity_type);
+    $updates->installFieldStorageDefinition('signature', 'voting_audit_ledger', 'voting', $fields['signature']);
+  }
+}

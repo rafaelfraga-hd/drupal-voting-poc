@@ -1,0 +1,6 @@
+services:
+  voting.audit_verify_command:
+    class: Drupal\voting\Drush\Commands\AuditVerifyCommand
+    arguments: ['@entity_type.manager', '@voting.audit_ledger']
+    tags:
+      - { name: drush.command }
