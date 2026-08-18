@@ -20,6 +20,7 @@ use Drupal\user\EntityOwnerTrait;
  *   label_collection = @Translation("Voting questions"),
  *   handlers = {
  *     "list_builder" = "Drupal\voting\Entity\VotingQuestionListBuilder",
+ *     "view_builder" = "Drupal\voting\Entity\VotingQuestionViewBuilder",
  *     "form" = {"add" = "Drupal\Core\Entity\ContentEntityForm", "edit" = "Drupal\Core\Entity\ContentEntityForm"},
  *     "route_provider" = {"html" = "Drupal\Core\Entity\Routing\AdminHtmlRouteProvider"},
  *     "access" = "Drupal\voting\Access\VotingEntityAccessControlHandler"

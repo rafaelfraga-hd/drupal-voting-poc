@@ -14,7 +14,7 @@ use Drupal\Core\Field\BaseFieldDefinition;
  *
  * @ContentEntityType(
  *   id = "voting_option", label = @Translation("Voting option"), label_collection = @Translation("Voting options"),
- *   handlers = {"list_builder" = "Drupal\voting\Entity\VotingOptionListBuilder", "form" = {"add" = "Drupal\Core\Entity\ContentEntityForm", "edit" = "Drupal\Core\Entity\ContentEntityForm"}, "route_provider" = {"html" = "Drupal\Core\Entity\Routing\AdminHtmlRouteProvider"}, "access" = "Drupal\voting\Access\VotingEntityAccessControlHandler"},
+ *   handlers = {"list_builder" = "Drupal\voting\Entity\VotingOptionListBuilder", "form" = {"add" = "Drupal\voting\Form\VotingOptionForm", "edit" = "Drupal\Core\Entity\ContentEntityForm"}, "route_provider" = {"html" = "Drupal\Core\Entity\Routing\AdminHtmlRouteProvider"}, "access" = "Drupal\voting\Access\VotingEntityAccessControlHandler"},
  *   base_table = "voting_option", admin_permission = "administer voting",
  *   entity_keys = {"id" = "id", "uuid" = "uuid", "label" = "label", "status" = "status"},
  *   links = {"collection" = "/admin/content/voting/options", "add-form" = "/admin/content/voting/options/add", "canonical" = "/admin/content/voting/options/{voting_option}", "edit-form" = "/admin/content/voting/options/{voting_option}/edit"}
