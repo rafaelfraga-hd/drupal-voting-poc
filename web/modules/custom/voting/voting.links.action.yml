@@ -1,0 +1,11 @@
+voting.questions_add:
+  route_name: voting.questions_add
+  title: 'Add question'
+  appears_on:
+    - voting.questions_collection
+
+voting.options_add:
+  route_name: voting.options_add
+  title: 'Add option'
+  appears_on:
+    - voting.options_collection

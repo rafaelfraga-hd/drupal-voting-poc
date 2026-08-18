@@ -4,6 +4,12 @@ voting.questions:
   route_name: voting.questions_collection
   parent: system.admin_content
   weight: 20
+voting.options:
+  title: 'Voting options'
+  description: 'Manage voting options.'
+  route_name: voting.options_collection
+  parent: system.admin_content
+  weight: 21
 voting.settings:
   title: 'Voting'
   description: 'Configure voting availability.'
