@@ -172,7 +172,7 @@ final class VoteServiceTest extends KernelTestBase {
     foreach (array_merge(array_fill(0, 3, (int) $optionA->id()), array_fill(0, 2, (int) $optionB->id())) as $index => $optionId) {
       $this->entityTypeManager->getStorage('voting_vote')->create(['question_id' => $question->id(), 'option_id' => $optionId, 'uid' => $this->container->get('current_user')->id(), 'voter_key' => 'result-user-' . $index, 'request_id' => 'result-request-' . $index, 'created' => $this->container->get('datetime.time')->getRequestTime()])->save();
     }
-    $controller = new \Drupal\voting\Controller\VotingController($this->entityTypeManager, $this->container->get('database'));
+    $controller = new \Drupal\voting\Controller\VotingController($this->entityTypeManager, $this->container->get('database'), $this->container->get('current_user'));
     $build = $controller->results($question);
     self::assertSame(3, $build['#rows'][0][1]);
     self::assertSame('60%', $build['#rows'][0][2]);

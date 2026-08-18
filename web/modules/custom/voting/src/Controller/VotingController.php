@@ -8,16 +8,17 @@ use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Link;
+use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
 use Drupal\voting\Entity\VotingQuestion;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /** Controla as páginas de votação exibidas no Drupal. */
 final class VotingController extends ControllerBase {
-  public function __construct(private readonly EntityTypeManagerInterface $entityManager, private readonly Connection $database) {}
+  public function __construct(private readonly EntityTypeManagerInterface $entityManager, private readonly Connection $database, private readonly AccountInterface $account) {}
 
   public static function create(ContainerInterface $container): self {
-    return new self($container->get('entity_type.manager'), $container->get('database'));
+    return new self($container->get('entity_type.manager'), $container->get('database'), $container->get('current_user'));
   }
 
   /** Lista as perguntas ativas disponíveis para votação. */
@@ -28,7 +29,23 @@ final class VotingController extends ControllerBase {
     foreach ($questions as $question) {
       $items[] = Link::fromTextAndUrl($question->label(), Url::fromRoute('voting.front.question', ['voting_question' => $question->id()]))->toRenderable();
     }
-    return ['#theme' => 'item_list', '#title' => $this->t('Available voting questions'), '#items' => $items, '#empty' => $this->t('There are no active voting questions.')];
+    $build = [];
+    if ($this->account->hasPermission('administer voting')) {
+      $build['admin_actions'] = [
+        '#theme' => 'item_list',
+        '#title' => $this->t('Admin actions'),
+        '#items' => [
+          Link::createFromRoute($this->t('Add question'), 'voting.questions_add')->toRenderable(),
+          Link::createFromRoute($this->t('Manage questions'), 'voting.questions_collection')->toRenderable(),
+          Link::createFromRoute($this->t('Manage options'), 'voting.options_collection')->toRenderable(),
+          Link::createFromRoute($this->t('Voting settings'), 'voting.settings')->toRenderable(),
+        ],
+        '#attributes' => ['class' => ['voting-admin-actions']],
+        '#cache' => ['contexts' => ['user.permissions']],
+      ];
+    }
+    $build['questions'] = ['#theme' => 'item_list', '#title' => $this->t('Available voting questions'), '#items' => $items, '#empty' => $this->t('There are no active voting questions.')];
+    return $build;
   }
 
   /** Retorna o título da página de uma pergunta. */
